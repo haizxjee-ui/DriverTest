@@ -176,7 +176,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                         itemView.setOnClickListener {
                             val bundle = Bundle().apply {
                                 putInt("examID", exam.examID)
-                                putInt("examNumber", displayIndex)
                             }
                             findNavController().navigate(
                                 R.id.action_homeFragment_to_examResultFragment,

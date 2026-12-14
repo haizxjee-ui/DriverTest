@@ -241,6 +241,7 @@ class MockExamRepository @Inject constructor(
 
     suspend fun saveExamResult(
         licenseTypeID: Int,
+        examNumber: Int,
         startTime: Long,
         endTime: Long,
         correctCount: Int,
@@ -253,6 +254,7 @@ class MockExamRepository @Inject constructor(
             val examID = database.examDao().insertExam(
                 ExamEntity(
                     licenseTypeID = licenseTypeID,
+                    examNumber = examNumber,
                     startTime = startTime,
                     endTime = endTime,
                     status = "COMPLETED",

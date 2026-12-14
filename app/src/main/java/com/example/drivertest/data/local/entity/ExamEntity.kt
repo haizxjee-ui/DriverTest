@@ -18,6 +18,8 @@ import androidx.room.PrimaryKey
 data class ExamEntity(
     @PrimaryKey(autoGenerate = true) val examID: Int = 0,
     val licenseTypeID: Int,
+    // null với bài thi lưu trước database version 5
+    val examNumber: Int?,
     val startTime: Long,
     val endTime: Long,
     val status: String,

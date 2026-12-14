@@ -371,6 +371,24 @@ class PracticeQuestionViewModelTest {
             }
         }
 
+    // Đáp án đã chọn phải còn trong state để hiện lại khi quay về từ nền
+    @Test
+    fun selectAnswer_keepsSelectedAnswerInState() =
+        runTest(testDispatcher) {
+
+            every {
+                questionRepository.getQuestionsByType(2002)
+            } returns flowOf(listOf(question1))
+
+            viewModel.loadQuestion(2, 2002)
+            advanceUntilIdle()
+
+            viewModel.selectAnswer(1)
+            advanceUntilIdle()
+
+            assertEquals("B", viewModel.question.value?.userQuestionProgress?.selectedAnswer)
+        }
+
     // UT-028: Chọn vị trí đáp án không hợp lệ
     @Test
     fun selectAnswer_invalidPosition_doesNotSaveProgress() =

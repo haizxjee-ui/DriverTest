@@ -5,6 +5,8 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.activity.addCallback
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -40,6 +42,8 @@ class MockExamTakingFragment :
     // Đáp án đang hiển thị để tránh cập nhật Adapter không cần thiết.
     private var displayedSelectedAnswerID: Int? = null
 
+    private var exitDialog: AlertDialog? = null
+
     private val mockExamID: Int
         get() = requireArguments().getInt("mockExamID")
 
@@ -56,6 +60,7 @@ class MockExamTakingFragment :
 
         setupAnswerRecyclerView()
         setupNavigationButtons()
+        setupBackConfirmation()
         observeUiState()
         startTimer()
 
@@ -99,6 +104,25 @@ class MockExamTakingFragment :
 
         binding.btnSubmit.setOnClickListener {
             viewModel.submitExam()
+        }
+    }
+
+    private fun setupBackConfirmation() {
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) {
+            // Chưa tải được đề thì không có bài để mất.
+            if (viewModel.uiState.value.questions.isEmpty()) {
+                findNavController().popBackStack()
+                return@addCallback
+            }
+
+            exitDialog = AlertDialog.Builder(requireContext())
+                .setTitle("Thoát bài thi")
+                .setMessage("Bài đang làm sẽ không được lưu. Bạn có chắc chắn muốn thoát không?")
+                .setPositiveButton("Thoát") { _, _ ->
+                    findNavController().popBackStack()
+                }
+                .setNegativeButton("Làm tiếp", null)
+                .show()
         }
     }
 
@@ -191,7 +215,6 @@ class MockExamTakingFragment :
                                 R.id.action_mockExamTakingFragment_to_examResultFragment,
                                 Bundle().apply {
                                     putInt("examID", savedID)
-                                    putInt("examNumber", examNumber)
                                 }
                             )
                         }
@@ -297,8 +320,8 @@ class MockExamTakingFragment :
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
-                    delay(1000)
                     viewModel.tickTimer()
+                    delay(1000)
                 }
             }
         }
@@ -325,6 +348,8 @@ class MockExamTakingFragment :
     override fun onDestroyView() {
         super.onDestroyView()
 
+        exitDialog?.dismiss()
+        exitDialog = null
         _binding = null
         displayedQuestionID = null
         displayedSelectedAnswerID = null

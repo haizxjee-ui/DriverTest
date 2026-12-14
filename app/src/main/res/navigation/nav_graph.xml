@@ -104,7 +104,8 @@
         tools:layout="@layout/fragment_mock_exam_taking">
         <action
             android:id="@+id/action_mockExamTakingFragment_to_examResultFragment"
-            app:destination="@id/examResultFragment" />
+            app:destination="@id/examResultFragment"
+            app:popUpTo="@id/mockExamFragment" />
     </fragment>
     <fragment
         android:id="@+id/examResultFragment"
@@ -114,10 +115,6 @@
 
         <argument
             android:name="examID"
-            app:argType="integer" />
-
-        <argument
-            android:name="examNumber"
             app:argType="integer" />
 
     </fragment>

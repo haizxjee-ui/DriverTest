@@ -1,5 +1,6 @@
 package com.example.drivertest.ui.mock_exam.mock_taking_exam
 
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.drivertest.data.local.entity.LicenseTypeEntity
@@ -41,6 +42,9 @@ class MockExamTakingViewModel @Inject constructor(
 
     private var examStartTime: Long = 0L
 
+    // Không phụ thuộc giờ hệ thống và vẫn chạy khi app ở nền.
+    private var examStartElapsed: Long = 0L
+
     private var currentMockExamID: Int = -1
 
     fun loadExam(mockExamID: Int) {
@@ -63,6 +67,7 @@ class MockExamTakingViewModel @Inject constructor(
                 ) ?: throw IllegalStateException("Không tìm thấy hạng bằng")
 
                 examStartTime = System.currentTimeMillis()
+                examStartElapsed = SystemClock.elapsedRealtime()
 
                 val timeSeconds = licenseType!!.examTime * 60
 
@@ -112,15 +117,21 @@ class MockExamTakingViewModel @Inject constructor(
             state.isLoading
         ) return
 
-        if (state.remainingTimeSeconds <= 1) {
-            _uiState.value = state.copy(remainingTimeSeconds = 0)
+        val license = licenseType ?: return
+        val remainingSeconds =
+            license.examTime * 60 - (examDurationMillis(license) / 1000).toInt()
+
+        _uiState.value = state.copy(remainingTimeSeconds = remainingSeconds)
+
+        if (remainingSeconds <= 0) {
             submitExam()
-        } else {
-            _uiState.value = state.copy(
-                remainingTimeSeconds = state.remainingTimeSeconds - 1
-            )
         }
     }
+
+    // Thời gian đã làm bài, tối đa bằng thời gian của đề.
+    private fun examDurationMillis(license: LicenseTypeEntity): Long =
+        (SystemClock.elapsedRealtime() - examStartElapsed)
+            .coerceAtMost(license.examTime * 60_000L)
 
     fun submitExam() {
         val state = _uiState.value
@@ -147,7 +158,7 @@ class MockExamTakingViewModel @Inject constructor(
             }
         }
 
-        // Nếu sai câu điểm liệt thì không đạt.
+        // Sai hoặc bỏ trống câu điểm liệt thì không đạt.
         val hasWrongCriticalQuestion = state.questions.any { item ->
             if (!item.question.isCritical) {
                 false
@@ -155,8 +166,8 @@ class MockExamTakingViewModel @Inject constructor(
                 val selectedAnswerID =
                     state.selectedAnswers[item.question.questionID]
 
-                item.answers.any { answer ->
-                    answer.answerID == selectedAnswerID && !answer.isCorrect
+                item.answers.none { answer ->
+                    answer.answerID == selectedAnswerID && answer.isCorrect
                 }
             }
         }
@@ -172,6 +183,8 @@ class MockExamTakingViewModel @Inject constructor(
             isPassed = isPassed
         )
 
+        val endTime = examStartTime + examDurationMillis(license)
+
         viewModelScope.launch {
             try {
                 val mockExam = mockExamRepository.getMockExamByID(
@@ -180,8 +193,9 @@ class MockExamTakingViewModel @Inject constructor(
 
                 val savedExamID = mockExamRepository.saveExamResult(
                     licenseTypeID = mockExam.licenseTypeID,
+                    examNumber = mockExam.examNumber,
                     startTime = examStartTime,
-                    endTime = System.currentTimeMillis(),
+                    endTime = endTime,
                     correctCount = correctCount,
                     isPassed = isPassed,
                     questions = state.questions,

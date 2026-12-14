@@ -139,7 +139,7 @@ class StartupViewModelTest {
 
             // Assert
             assertEquals(
-                StartupState.Error("Không có kết nối Internet."),
+                StartupState.Error,
                 viewModel.state.value
             )
         }
@@ -259,7 +259,7 @@ class StartupViewModelTest {
 
             // Assert
             assertEquals(
-                StartupState.Error("Không thể kết nối đến máy chủ."),
+                StartupState.Error,
                 viewModel.state.value
             )
         }
@@ -285,7 +285,7 @@ class StartupViewModelTest {
 
             // Assert
             assertEquals(
-                StartupState.Error("Seed failed"),
+                StartupState.Error,
                 viewModel.state.value
             )
         }
