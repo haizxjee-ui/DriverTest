@@ -214,6 +214,9 @@ class PracticeQuestionViewModel @Inject constructor(
                 isCorrect = selectedAnswer.isCorrect
             )
 
+            // Giữ đáp án trong state để hiện lại khi app quay về từ nền
+            _question.value = _question.value?.copy(userQuestionProgress = progress)
+
             // Lưu tiến trình trả lời như trước
             practiceRepository.saveQuestionProgress(progress)
 

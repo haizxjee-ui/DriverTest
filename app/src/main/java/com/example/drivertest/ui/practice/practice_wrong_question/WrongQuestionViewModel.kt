@@ -121,7 +121,8 @@ class WrongQuestionViewModel @Inject constructor(
     fun removeAnsweredQuestions(onComplete: () -> Unit) {
         viewModelScope.launch {
             wrongQuestionRepository.removeWrongQuestions(
-                answeredQuestionIDs.toList()
+                // Chỉ xóa câu đã trả lời đúng, câu vẫn sai thì giữ lại.
+                _answerStates.value.filterValues { it.isCorrect }.keys.toList()
             )
 
             onComplete()

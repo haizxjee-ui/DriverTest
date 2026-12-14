@@ -23,16 +23,13 @@ class ExamResultQuestionAdapter :
     }
 
     private var exam: ExamEntity? = null
-    private var examNumber: Int = 1
     private var questions: List<ExamResultQuestionData> = emptyList()
 
     fun setData(
         newExam: ExamEntity?,
-        newExamNumber: Int,
         newQuestions: List<ExamResultQuestionData>
     ) {
         exam = newExam
-        examNumber = newExamNumber
         questions = newQuestions
         notifyDataSetChanged()
     }
@@ -64,7 +61,7 @@ class ExamResultQuestionAdapter :
         position: Int
     ) {
         if (getItemViewType(position) == VIEW_TYPE_HEADER) {
-            (holder as HeaderViewHolder).bind(exam, examNumber, questions.size)
+            (holder as HeaderViewHolder).bind(exam, questions.size)
         } else {
             val questionItem = questions[position - 1]
             (holder as ResultViewHolder).bind(questionItem, position - 1)
@@ -77,10 +74,10 @@ class ExamResultQuestionAdapter :
         private val tvCorrectCount: TextView = itemView.findViewById(R.id.tvCorrectCount)
         private val tvExamDuration: TextView = itemView.findViewById(R.id.tvExamDuration)
 
-        fun bind(exam: ExamEntity?, examNumber: Int, totalQuestions: Int) {
+        fun bind(exam: ExamEntity?, totalQuestions: Int) {
             if (exam == null) return
 
-            tvExamTitle.text = "Đề thi số $examNumber"
+            tvExamTitle.text = exam.examNumber?.let { "Đề thi số $it" } ?: "Đề thi"
 
             tvResultStatus.apply {
                 text = if (exam.result) "ĐẠT" else "KHÔNG ĐẠT"

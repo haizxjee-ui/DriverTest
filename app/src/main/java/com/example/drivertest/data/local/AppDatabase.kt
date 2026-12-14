@@ -44,7 +44,7 @@ import com.example.drivertest.data.local.entity.MockExamQuestionEntity
         MockExamEntity::class,
         MockExamQuestionEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

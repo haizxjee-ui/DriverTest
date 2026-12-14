@@ -27,9 +27,6 @@ class ExamResultFragment : Fragment(R.layout.fragment_exam_result) {
     private val examID: Int
         get() = requireArguments().getInt("examID")
 
-    private val examNumber: Int
-        get() = requireArguments().getInt("examNumber", 1)
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -90,7 +87,7 @@ class ExamResultFragment : Fragment(R.layout.fragment_exam_result) {
                     binding.tvError.visibility = View.GONE
                     binding.rvResultQuestions.visibility = View.VISIBLE
 
-                    resultAdapter.setData(exam, examNumber, state.questions)
+                    resultAdapter.setData(exam, state.questions)
                 }
             }
         }
